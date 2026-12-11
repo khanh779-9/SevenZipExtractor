@@ -310,7 +310,7 @@ namespace SevenZipExtractor
             return archive;
         }
 
-        protected void Dispose(bool disposing)
+        private void Dispose(bool disposing)
         {
             if (this.sevenZipSafeHandle != null)
             {

@@ -8,12 +8,9 @@ namespace SevenZipExtractor.Tests
         // LZH does not provide folder as entry, only files
 
         [TestMethod]
-        public void TestGuessAndExtractToStream_Fails()
+        public void TestGuessAndExtractToStream_OK()
         {
-            Assert.ThrowsException<SevenZipException>(() =>
-            {
-                this.TestExtractToStream(Resources.TestFiles.lzh, this.TestEntriesWithoutFolder);
-            });
+            this.TestExtractToStream(Resources.TestFiles.lzh, this.TestEntriesWithoutFolder);
         }
 
         [TestMethod]
