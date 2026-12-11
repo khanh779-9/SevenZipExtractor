@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net45;netstandard2.0</TargetFrameworks>
+    <AssemblyTitle>SevenZipExtractor</AssemblyTitle>
+    <Product>SevenZipExtractor</Product>
+    <Description>C# wrapper for the native 7-Zip archive interfaces; handler formats are discovered at runtime.</Description>
+    <Copyright>Copyright (c) 2017 Alexander Selishchev; fork changes and maintenance (c) 2026 Trần Quốc Khánh</Copyright>
+    <Version>11.01.26</Version>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Authors>Trần Quốc Khánh</Authors>
+    <PackageId>SevenZipExtractor</PackageId>
+    <Company>Independent Developer</Company>
+    <PackageTags>7Zip Archive Extractor 7z ZIP RAR ISO UDF APFS AR ARJ Base64 CAB CHM CPIO CramFS DMG EXT FAT GPT HFS IHEX LZH LZMA MBR MSI NSIS NTFS QCOW2 RPM SquashFS UEFI VDI VHD VHDX VMDK XAR XZ Z ZSTD BZip2 GZip TAR WIM</PackageTags>
+    <PackageVersion>11.01.26</PackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)x64\7z.dll">
+      <PackagePath>build\x64\</PackagePath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+
+      <Pack>true</Pack>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)x86\7z.dll">
+      <PackagePath>build\x86\</PackagePath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>true</Pack>
+    </None>
+
+    <None Include="SevenZipExtractor.targets" Pack="true" PackagePath="build\">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+
+    <!-- Preserve the upstream 7-Zip notices in packages that redistribute 7z.dll. -->
+    <None Include="$(MSBuildThisFileDirectory)..\Licenses\7-Zip\License.txt" Pack="true" PackagePath="licenses\7-Zip\" />
+    <None Include="$(MSBuildThisFileDirectory)..\Licenses\7-Zip\LGPL-2.1.txt" Pack="true" PackagePath="licenses\7-Zip\" />
+    <None Include="$(MSBuildThisFileDirectory)..\THIRD-PARTY-NOTICES-7ZIP.txt" Pack="true" PackagePath="licenses\" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+Third-party software notice: 7-Zip 26.06
+
+This project distributes the native 7-Zip engine (`7z.dll`) separately from the MIT-licensed C# wrapper.
+
+Bundled files:
+- `SevenZipExtractor/x86/7z.dll` - 7-Zip 26.06, Windows x86.
+- `SevenZipExtractor/x64/7z.dll` - 7-Zip 26.06, Windows x64.
+
+The upstream license file is reproduced at `Licenses/7-Zip/License.txt`, and the complete GNU LGPL 2.1 text is provided at `Licenses/7-Zip/LGPL-2.1.txt`. According to the upstream notice, most 7-Zip code is under GNU LGPL; specified components are under BSD 2-Clause or BSD 3-Clause terms; and the RAR decompression code is subject to the unRAR license restriction. The native DLLs are not covered by this repository's MIT license. Preserve these notices and comply with all applicable license conditions when redistributing the binaries.
+
+Official project and downloads: https://www.7-zip.org/
+Official source: https://github.com/ip7z/7zip
+
+The binary files were extracted from the x86 and x64 7-Zip 26.06 Windows installers supplied for this update. SHA-256 values and PE architecture checks are listed in `UPSTREAM-BINARY-MANIFEST.md`. These checksums are recorded from the files in this package; they are not represented as vendor-published checksums.
+
+This notice is informational and is not legal advice.
