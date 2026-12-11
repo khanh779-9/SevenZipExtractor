@@ -1,0 +1,150 @@
+# SevenZipExtractor
+
+C# wrapper for the native `7z.dll` archive interfaces. The wrapper queries the loaded DLL for its available handlers, class IDs, names and extensions at runtime instead of relying solely on a hard-coded list from an older 7-Zip release.
+
+## Project information
+
+- **Project:** SevenZipExtractor
+- **Author / maintainer:** Trần Quốc Khánh
+- **Publisher:** Independent Developer
+
+This repository is maintained by Trần Quốc Khánh as a fork of the upstream [SevenZipExtractor project](https://github.com/adoconnection/SevenZipExtractor), originally published by Alexander Selishchev with contributions from earlier contributors. The maintainer information above identifies the person maintaining this fork; it does not transfer authorship or copyright in pre-existing source code or third-party components.
+
+The upstream project metadata listed these contributors: Eugene Sichkar, Alexander Selishchev, @matortheeternal, Hajin Jang, Artem Tarasov, Jose Pineiro, Raphael Stoeckli and Wojciech Nagórski. The original MIT copyright notice and the applicable third-party notices remain in this source tree.
+
+## Runtime and frameworks
+
+- .NET Standard 2.0
+- .NET Framework 4.5
+- Windows only: `7z.dll` is a Windows native library. Use the DLL matching the process architecture (x86 or x64).
+
+> **Bundled native engine:** this source archive includes the official 7-Zip 26.06 `7z.dll` for both x86 and x64 Windows processes. The binary provenance, architectures and SHA-256 hashes are recorded in [UPSTREAM-BINARY-MANIFEST.md](UPSTREAM-BINARY-MANIFEST.md).
+
+## Package identity
+
+The project file retains `SevenZipExtractor` as its NuGet package ID. This fork does not claim that a new package has already been published. Before publishing, verify that the package ID is available to or controlled by the publisher; otherwise choose a package ID that you own. No upstream NuGet download or version badges are shown here because they would refer to the upstream package listing, not necessarily to this fork.
+
+## Supported formats
+
+Supported formats are determined by the `7z.dll` loaded at runtime. The wrapper enumerates handlers through `GetNumberOfFormats` and `GetHandlerProperty2`; it also uses the handler's `IsArc` probe when available to recognize content when an extension is missing or ambiguous.
+
+The 7-Zip 26.06 upstream Windows readme lists these unpacking formats: APFS, AR, ARJ, Base64, CAB, CHM, CPIO, CramFS, DMG, EXT, FAT, GPT, HFS, IHEX, ISO, LZH, LZMA, MBR, MSI, NSIS, NTFS, QCOW2, RAR, RPM, SquashFS, UDF, UEFI, VDI, VHD, VHDX, VMDK, XAR, Z and ZSTD. The formats listed for both packing and unpacking are 7z, XZ, BZIP2, GZIP, TAR, ZIP and WIM. Actual operations can still depend on the specific handler and method.
+
+The wrapper queries the DLL at runtime, so the loaded DLL remains the source of truth for available handlers. ISO and UDF are supported by the 26.06 engine. A `.bin` extension alone does not identify a supported optical-disc image format: 7-Zip does not provide a general BIN/CUE CD-image handler. Use a dedicated BIN/CUE reader for that use case.
+
+## Examples
+
+### Extract all entries
+
+```cs
+using (ArchiveFile archiveFile = new ArchiveFile(@"Archive.7z"))
+{
+    Console.WriteLine(archiveFile.FormatName);
+    archiveFile.Extract("Output");
+}
+```
+
+### Extract a password-protected archive and overwrite existing files
+
+```cs
+using (ArchiveFile archiveFile = new ArchiveFile(@"Archive.7z"))
+{
+    archiveFile.Extract("Output", overwrite: true, password: "mySecret");
+}
+```
+
+### Extract an individual entry to a file or stream
+
+```cs
+using (ArchiveFile archiveFile = new ArchiveFile(@"Archive.7z"))
+{
+    foreach (Entry entry in archiveFile.Entries)
+    {
+        Console.WriteLine(entry.FileName);
+
+        entry.Extract(entry.FileName);
+
+        using (MemoryStream memoryStream = new MemoryStream())
+        {
+            entry.Extract(memoryStream);
+        }
+    }
+}
+```
+
+### Detect an archive without a file extension
+
+```cs
+using (ArchiveFile archiveFile = new ArchiveFile(@"C:\Downloads\unknown-file"))
+{
+    Console.WriteLine(archiveFile.FormatName);
+    archiveFile.Extract("Output");
+}
+```
+
+### Read an archive from a stream
+
+The stream must be readable and seekable because the native 7-Zip `IInStream` interface supports seeking.
+
+```cs
+using (FileStream stream = File.OpenRead(@"Archive.7z"))
+using (ArchiveFile archiveFile = new ArchiveFile(stream))
+{
+    archiveFile.Extract("Output");
+}
+```
+
+## Extraction safety
+
+- `Extract(string outputFolder, ...)` canonicalizes archive entry paths and rejects rooted paths, drive-qualified paths, alternate data stream separators and paths that resolve outside the output directory.
+- `Extract(Func<Entry, string> getOutputPath, ...)` accepts caller-provided paths. The caller is responsible for validating those custom paths.
+- This wrapper does not impose an archive entry-count, expanded-size, compression-ratio or nested-archive depth limit. Antivirus products should enforce their own scan budgets and should prefer processing entry streams instead of extracting untrusted archives to disk.
+- The wrapper is an archive access layer, not a malware scanner or a sandbox.
+
+## Native 7z.dll
+
+The package includes x86 and x64 copies of `7z.dll`. Ensure the DLL matches the architecture of the running process. You can also pass an explicit DLL path to `ArchiveFile`.
+
+## License and third-party notices
+
+- The C# wrapper source retains the upstream MIT license and its original copyright notice; see [LICENSE](LICENSE).
+- The bundled 7-Zip native DLLs are third-party components and are **not** covered by the wrapper's MIT license. Their upstream notice is included in [Licenses/7-Zip/License.txt](Licenses/7-Zip/License.txt), with the complete LGPL 2.1 text in [Licenses/7-Zip/LGPL-2.1.txt](Licenses/7-Zip/LGPL-2.1.txt).
+- See [THIRD-PARTY-NOTICES-7ZIP.txt](THIRD-PARTY-NOTICES-7ZIP.txt) and [UPSTREAM-BINARY-MANIFEST.md](UPSTREAM-BINARY-MANIFEST.md) for the bundled DLLs and provenance. Review the applicable LGPL, BSD and unRAR terms before redistributing native binaries.
+- Existing source-file copyright notices, including notices for third-party source portions, are retained. The maintainer metadata does not replace or supersede them.
+
+## Changelog
+
+### 11.01.26 / 2026-12-11
+
+- Bump version to 11.01.26 (assembly and NuGet package version).
+
+### 1.0.21 / 2026-12-11
+
+- Set the fork's author/maintainer and publisher metadata to Trần Quốc Khánh and Independent Developer.
+- Normalize assembly and product metadata across the library, example, benchmark and test projects.
+- Retain upstream and third-party copyright and license notices; remove package badges that pointed to the upstream NuGet listing.
+- Discover native archive handlers, class IDs, names and extensions from the loaded `7z.dll` at runtime.
+- Use the native handler signature probes when available, including for ambiguous extensions and files without an extension.
+- Add `ArchiveFile.FormatName` for formats not represented by the legacy `SevenZipFormat` enum.
+- Correct the `IInArchive.GetArchivePropertyInfo` interop signature.
+- Check native extraction HRESULTs and operation results, validate output paths for directory extraction, cap initial entry-list allocation, use absolute DLL paths, and tighten callback/resource handling.
+- Remove IDE-specific `.idea` files from the source archive.
+- Bundle the official 7-Zip 26.06 x86 and x64 native DLLs.
+- Preserve the upstream 7-Zip license file and record installer/DLL checksums.
+- Include the upstream 26.06 readme and history for reference.
+
+### 1.0.19 / 2024-12-18
+
+- Password property for `ArchiveFile.Extract`.
+
+### 1.0.18 / 2024-12-18
+
+- Extract password-protected archives.
+- Update bundled DLLs to 24.08.
+- Expose the archive format.
+
+### 1.0.17 / 2022-04-08
+
+- Fix handling of archives larger than 4 GB.
+
+See the upstream repository history for earlier changes.

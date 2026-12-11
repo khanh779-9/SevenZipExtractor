@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SevenZipExtractor.Example</RootNamespace>
+    <AssemblyName>SevenZipExtractor.Example</AssemblyName>
+    <TargetFramework>net45</TargetFramework>
+    <AssemblyTitle>SevenZipExtractor Example</AssemblyTitle>
+    <Product>SevenZipExtractor</Product>
+    <Copyright>Copyright © 2016; maintained by Trần Quốc Khánh (2026)</Copyright>
+    <Company>Independent Developer</Company>
+    <Authors>Trần Quốc Khánh</Authors>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SevenZipExtractor\SevenZipExtractor.csproj" />
+  </ItemGroup>
+</Project>
