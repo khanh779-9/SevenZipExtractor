@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <Product>ArchiveForgeExtractor</Product>
+    <Copyright>Copyright (c) 2026 [Rights Holder]. All rights reserved.</Copyright>
+    <Company>ArchiveForgeExtractor Project</Company>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.1.0-alpha.4</Version>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+</Project>
+

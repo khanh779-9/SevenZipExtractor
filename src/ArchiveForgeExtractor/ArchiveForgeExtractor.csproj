@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>ArchiveForgeExtractor</PackageId>
+    <AssemblyName>ArchiveForgeExtractor</AssemblyName>
+    <RootNamespace>ArchiveForgeExtractor</RootNamespace>
+    <Version>0.1.0-alpha.4</Version>
+    <Authors>[Rights Holder]</Authors>
+    <Description>Independent archive inspection and extraction framework for .NET on Windows.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Bundled 7z.dll native libraries (7-Zip 26.06) -->
+    <Content Include="x64\7z.dll">
+      <Link>x64\7z.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="x64\7z-LICENSE.txt">
+      <Link>x64\7z-LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="x86\7z.dll">
+      <Link>x86\7z.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="x86\7z-LICENSE.txt">
+      <Link>x86\7z-LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+  </ItemGroup>
+</Project>
+
