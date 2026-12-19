@@ -5,10 +5,10 @@ C# wrapper for the native `7z.dll` archive interfaces. The wrapper queries the l
 ## Project information
 
 - **Project:** SevenZipExtractor
-- **Author / maintainer:** Trần Quốc Khánh
+- **Author / maintainer:** khanh779-9
 - **Publisher:** Independent Developer
 
-This repository is maintained by Trần Quốc Khánh as a fork of the upstream [SevenZipExtractor project](https://github.com/adoconnection/SevenZipExtractor), originally published by Alexander Selishchev with contributions from earlier contributors. The maintainer information above identifies the person maintaining this fork; it does not transfer authorship or copyright in pre-existing source code or third-party components.
+This repository is maintained by khanh779-9 as a fork of the upstream [SevenZipExtractor project](https://github.com/adoconnection/SevenZipExtractor), originally published by Alexander Selishchev with contributions from earlier contributors. The maintainer information above identifies the person maintaining this fork; it does not transfer authorship or copyright in pre-existing source code or third-party components.
 
 The upstream project metadata listed these contributors: Eugene Sichkar, Alexander Selishchev, @matortheeternal, Hajin Jang, Artem Tarasov, Jose Pineiro, Raphael Stoeckli and Wojciech Nagórski. The original MIT copyright notice and the applicable third-party notices remain in this source tree.
 
@@ -164,7 +164,7 @@ The package includes x86 and x64 copies of `7z.dll`. Ensure the DLL matches the 
 
 ### 1.0.21 / 2026-12-11
 
-- Set the fork's author/maintainer and publisher metadata to Trần Quốc Khánh and Independent Developer.
+- Set the fork's author/maintainer and publisher metadata to khanh779-9 and Independent Developer.
 - Normalize assembly and product metadata across the library, example, benchmark and test projects.
 - Retain upstream and third-party copyright and license notices; remove package badges that pointed to the upstream NuGet listing.
 - Discover native archive handlers, class IDs, names and extensions from the loaded `7z.dll` at runtime.
