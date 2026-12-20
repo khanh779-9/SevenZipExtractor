@@ -21,6 +21,9 @@ namespace SevenZipExtractor
 
         public bool IsFolder { get; set; }
 
+        /// <summary>True when the entry is an NTFS alternate data stream (for example "file.txt:stream").</summary>
+        public bool IsAlternateDataStream { get; set; }
+
         /// <summary>Size in bytes. Required for non-seekable streams.</summary>
         public ulong? Size { get; set; }
 

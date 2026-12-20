@@ -199,7 +199,7 @@ namespace SevenZipExtractor
                                 Directory.CreateDirectory(directoryName);
                             }
 
-                            FileStream adsStream = new FileStream(adsPath, FileMode.Create, FileAccess.Write, FileShare.None);
+                            FileStream adsStream = NativeMethods.OpenAlternateDataStreamForWrite(adsPath);
                             openedAdsStreams[(int) index] = adsStream;
                             adsStreams[(int) index] = adsStream;
                         }

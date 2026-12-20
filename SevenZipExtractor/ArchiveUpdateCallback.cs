@@ -114,6 +114,9 @@ namespace SevenZipExtractor
                     case ItemPropId.kpidIsAnti:
                         NativePropVariant.SetBool(value, false);
                         break;
+                    case ItemPropId.kpidIsAltStream:
+                        NativePropVariant.SetBool(value, source.IsAlternateDataStream);
+                        break;
                     case ItemPropId.kpidAttributes:
                         NativePropVariant.SetUInt32(value, source.Attributes ?? (uint) (source.IsFolder ? FileAttributes.Directory : FileAttributes.Archive));
                         break;
