@@ -158,6 +158,24 @@ The package includes x86 and x64 copies of `7z.dll`. Ensure the DLL matches the 
 
 ## Changelog
 
+### 1.0.23 / 2026-12-19
+
+- Bump version to 1.0.23 (assembly and NuGet package version).
+- Open encrypted archives whose headers are encrypted: `ArchiveFile` constructors now accept a `password` used during the native open step.
+- Open multi-volume archives (for example `archive.7z.001`) through `IArchiveOpenVolumeCallback`. Modern 7-Zip `Split` volumes are chained to the inner archive automatically with `IInArchiveGetStream`.
+- Add `ArchiveFile.Test(...)` to verify archive integrity without writing files.
+- Add `ArchiveFile.Progress` event, `ArchiveOptions.CancellationToken` cancellation and `ExtractOptions`.
+- Add `ArchiveWriter.Create(...)` and `ArchiveWriter.Update(...)` with `ArchiveEntrySource` and `ArchiveCreateOptions` to create or update archives (7z, ZIP, TAR, GZIP, BZIP2, XZ, WIM where supported) with compression level, method, dictionary size, solid mode, threads, header encryption and custom handler properties.
+- Add `Entry.OpenReadStream()` using `IInArchiveGetStream` for handlers that support random-access entry streams.
+- Add `ArchiveFile.OpenSubArchive(...)` and `IArchiveOpenSetSubArchiveName` support for archives stored inside archives.
+- Add archive metadata: `ArchiveFile.GetArchiveProperties()`, `GetArchiveProperty<T>()`, `GetRootProperty<T>()`, `GetRootRawProperty()`.
+- Expand `ItemPropId` to the full 7-Zip property list and add entry metadata: dictionary size, block, position, anti-file flag, type, user, group, file system, symlink, hard link, inode, alternate data stream flag/id, change time, POSIX attributes, SHA-1 and SHA-256. Add `Entry.GetProperty<T>()`, `GetRawProperty()` and `TryGetParent()`.
+- Extract metadata and links: `ExtractOptions` can restore timestamps and attributes, create validated symbolic links and hard links, and extract NTFS alternate data streams. Path traversal and link targets outside the output directory are rejected.
+- Implement `IArchiveExtractCallbackMessage2` per-item error reporting; errors are exposed through `ArchiveFile.LastErrors`.
+- Implement `IArchiveRequestMemoryUseCallback` for a configurable `ArchiveOptions.MemoryLimit`.
+- Add raw codec and hasher APIs in `SevenZipCodecs`: list codecs/hash algorithms, compute CRC32, CRC64, MD5, SHA-1, SHA-256, SHA-384, SHA-512, SHA3-256, XXH64 and BLAKE2sp, compress/decompress raw streams with properties, plus `SetCaseSensitive` and `SetLargePageMode`.
+- Replace the old extraction callback classes with a shared `ExtractCallbackBase`.
+
 ### 1.0.22 / 2026-12-11
 
 - Bump version to 11.01.26 (assembly and NuGet package version).

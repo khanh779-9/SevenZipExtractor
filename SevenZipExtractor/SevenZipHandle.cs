@@ -13,6 +13,14 @@ namespace SevenZipExtractor
         private GetNumberOfFormatsDelegate getNumberOfFormats;
         private GetHandlerProperty2Delegate getHandlerProperty2;
         private GetIsArcDelegate getIsArc;
+        private GetNumberOfMethodsDelegate getNumberOfMethods;
+        private GetMethodPropertyDelegate getMethodProperty;
+        private CreateCoderDelegate createDecoder;
+        private CreateCoderDelegate createEncoder;
+        private GetHashersDelegate getHashers;
+        private SetCaseSensitiveDelegate setCaseSensitive;
+        private SetLargePageModeDelegate setLargePageMode;
+        private SetLargePageMode2Delegate setLargePageMode2;
         private readonly IList<ArchiveFormatInfo> formats;
 
         public IList<ArchiveFormatInfo> Formats
@@ -36,6 +44,14 @@ namespace SevenZipExtractor
                 this.getNumberOfFormats = this.LoadExport<GetNumberOfFormatsDelegate>("GetNumberOfFormats", true);
                 this.getHandlerProperty2 = this.LoadExport<GetHandlerProperty2Delegate>("GetHandlerProperty2", true);
                 this.getIsArc = this.LoadExport<GetIsArcDelegate>("GetIsArc", false);
+                this.getNumberOfMethods = this.LoadExport<GetNumberOfMethodsDelegate>("GetNumberOfMethods", false);
+                this.getMethodProperty = this.LoadExport<GetMethodPropertyDelegate>("GetMethodProperty", false);
+                this.createDecoder = this.LoadExport<CreateCoderDelegate>("CreateDecoder", false);
+                this.createEncoder = this.LoadExport<CreateCoderDelegate>("CreateEncoder", false);
+                this.getHashers = this.LoadExport<GetHashersDelegate>("GetHashers", false);
+                this.setCaseSensitive = this.LoadExport<SetCaseSensitiveDelegate>("SetCaseSensitive", false);
+                this.setLargePageMode = this.LoadExport<SetLargePageModeDelegate>("SetLargePageMode", false);
+                this.setLargePageMode2 = this.LoadExport<SetLargePageMode2Delegate>("SetLargePageMode2", false);
                 this.formats = this.LoadFormats();
             }
             catch
@@ -283,31 +299,253 @@ namespace SevenZipExtractor
 
         public IInArchive CreateInArchive(Guid classId)
         {
+            return this.CreateComObject<IInArchive>(classId, "IInArchive");
+        }
+
+        public IOutArchive CreateOutArchive(Guid classId)
+        {
+            return this.CreateComObject<IOutArchive>(classId, "IOutArchive");
+        }
+
+        private T CreateComObject<T>(Guid classId, string interfaceName) where T : class
+        {
             if (this.sevenZipSafeHandle == null || this.sevenZipSafeHandle.IsClosed)
             {
                 throw new ObjectDisposedException("SevenZipHandle");
             }
 
             object result = null;
-            Guid interfaceId = typeof(IInArchive).GUID;
+            Guid interfaceId = typeof(T).GUID;
             int hr = this.createObject(ref classId, ref interfaceId, out result);
             if (hr < 0)
             {
                 Marshal.ThrowExceptionForHR(hr);
             }
 
-            IInArchive archive = result as IInArchive;
-            if (archive == null)
+            T instance = result as T;
+            if (instance == null)
             {
                 if (result != null && Marshal.IsComObject(result))
                 {
                     Marshal.ReleaseComObject(result);
                 }
 
-                throw new SevenZipException("7z.dll did not create an IInArchive handler for CLSID " + classId + ".");
+                throw new SevenZipException("7z.dll did not create an " + interfaceName + " handler for CLSID " + classId + ".");
             }
 
-            return archive;
+            return instance;
+        }
+
+        public IList<SevenZipCodecInfo> GetCodecs()
+        {
+            List<SevenZipCodecInfo> result = new List<SevenZipCodecInfo>();
+            if (this.getNumberOfMethods == null || this.getMethodProperty == null)
+            {
+                return result;
+            }
+
+            uint count;
+            int hr = this.getNumberOfMethods(out count);
+            if (hr < 0)
+            {
+                Marshal.ThrowExceptionForHR(hr);
+            }
+
+            if (count > 4096)
+            {
+                throw new SevenZipException("The loaded 7z.dll reported an unreasonable number of codecs.");
+            }
+
+            for (uint index = 0; index < count; index++)
+            {
+                SevenZipCodecInfo info = new SevenZipCodecInfo();
+                info.Index = index;
+
+                PropVariant value = new PropVariant();
+                try
+                {
+                    hr = this.getMethodProperty(index, 0, ref value); // NMethodPropID::kID
+                    if (hr >= 0 && value.VarType != VarEnum.VT_EMPTY)
+                    {
+                        object id = value.GetObject();
+                        if (id is ulong)
+                        {
+                            info.Id = (ulong) id;
+                        }
+                    }
+                }
+                finally
+                {
+                    value.Clear();
+                }
+
+                info.Name = this.GetMethodString(index, 1); // kName
+
+                value = new PropVariant();
+                try
+                {
+                    hr = this.getMethodProperty(index, 7, ref value); // kDecoderIsAssigned
+                    info.CanDecode = hr >= 0 && value.VarType == VarEnum.VT_BOOL && Convert.ToBoolean(value.GetObject(), System.Globalization.CultureInfo.InvariantCulture);
+                }
+                catch
+                {
+                    info.CanDecode = false;
+                }
+                finally
+                {
+                    value.Clear();
+                }
+
+                value = new PropVariant();
+                try
+                {
+                    hr = this.getMethodProperty(index, 8, ref value); // kEncoderIsAssigned
+                    info.CanEncode = hr >= 0 && value.VarType == VarEnum.VT_BOOL && Convert.ToBoolean(value.GetObject(), System.Globalization.CultureInfo.InvariantCulture);
+                }
+                catch
+                {
+                    info.CanEncode = false;
+                }
+                finally
+                {
+                    value.Clear();
+                }
+
+                value = new PropVariant();
+                try
+                {
+                    hr = this.getMethodProperty(index, 10, ref value); // kIsFilter
+                    info.IsFilter = hr >= 0 && value.VarType == VarEnum.VT_BOOL && Convert.ToBoolean(value.GetObject(), System.Globalization.CultureInfo.InvariantCulture);
+                }
+                catch
+                {
+                    info.IsFilter = false;
+                }
+                finally
+                {
+                    value.Clear();
+                }
+
+                result.Add(info);
+            }
+
+            return result;
+        }
+
+        private string GetMethodString(uint index, uint propID)
+        {
+            PropVariant value = new PropVariant();
+            try
+            {
+                int hr = this.getMethodProperty(index, propID, ref value);
+                if (hr < 0 || value.VarType == VarEnum.VT_EMPTY)
+                {
+                    return string.Empty;
+                }
+
+                return value.GetObject() as string ?? string.Empty;
+            }
+            finally
+            {
+                value.Clear();
+            }
+        }
+
+        public ICompressCoder CreateDecoder(uint index)
+        {
+            return this.CreateCoder(this.createDecoder, index, "decoder");
+        }
+
+        public ICompressCoder CreateEncoder(uint index)
+        {
+            return this.CreateCoder(this.createEncoder, index, "encoder");
+        }
+
+        private ICompressCoder CreateCoder(CreateCoderDelegate export, uint index, string kind)
+        {
+            if (export == null)
+            {
+                throw new SevenZipException("The loaded 7z.dll does not export codec factories.");
+            }
+
+            Guid interfaceId = typeof(ICompressCoder).GUID;
+            object result;
+            int hr = export(index, ref interfaceId, out result);
+            if (hr < 0)
+            {
+                Marshal.ThrowExceptionForHR(hr);
+            }
+
+            ICompressCoder coder = result as ICompressCoder;
+            if (coder == null)
+            {
+                if (result != null && Marshal.IsComObject(result))
+                {
+                    Marshal.ReleaseComObject(result);
+                }
+
+                throw new SevenZipException("7z.dll could not create the " + kind + " for codec index " + index + ".");
+            }
+
+            return coder;
+        }
+
+        public IHashers GetHashers()
+        {
+            if (this.getHashers == null)
+            {
+                throw new SevenZipException("The loaded 7z.dll does not export GetHashers.");
+            }
+
+            IHashers hashers;
+            int hr = this.getHashers(out hashers);
+            if (hr < 0)
+            {
+                Marshal.ThrowExceptionForHR(hr);
+            }
+
+            if (hashers == null)
+            {
+                throw new SevenZipException("7z.dll did not return a hasher collection.");
+            }
+
+            return hashers;
+        }
+
+        public void SetCaseSensitive(bool caseSensitive)
+        {
+            if (this.setCaseSensitive == null)
+            {
+                return;
+            }
+
+            int hr = this.setCaseSensitive(caseSensitive ? 1 : 0);
+            if (hr < 0)
+            {
+                Marshal.ThrowExceptionForHR(hr);
+            }
+        }
+
+        public void SetLargePageMode(bool enabled)
+        {
+            int hr;
+            if (this.setLargePageMode2 != null)
+            {
+                hr = this.setLargePageMode2(enabled ? 1u : 0u, UIntPtr.Zero, UIntPtr.Zero);
+            }
+            else if (enabled && this.setLargePageMode != null)
+            {
+                hr = this.setLargePageMode();
+            }
+            else
+            {
+                return;
+            }
+
+            if (hr < 0)
+            {
+                Marshal.ThrowExceptionForHR(hr);
+            }
         }
 
         private void Dispose(bool disposing)
@@ -326,6 +564,14 @@ namespace SevenZipExtractor
             this.getNumberOfFormats = null;
             this.getHandlerProperty2 = null;
             this.getIsArc = null;
+            this.getNumberOfMethods = null;
+            this.getMethodProperty = null;
+            this.createDecoder = null;
+            this.createEncoder = null;
+            this.getHashers = null;
+            this.setCaseSensitive = null;
+            this.setLargePageMode = null;
+            this.setLargePageMode2 = null;
         }
 
         public void Dispose()

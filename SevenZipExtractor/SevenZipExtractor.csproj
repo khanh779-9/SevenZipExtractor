@@ -5,13 +5,13 @@
     <Product>SevenZipExtractor</Product>
     <Description>C# wrapper for the native 7-Zip archive interfaces; handler formats are discovered at runtime.</Description>
     <Copyright>Copyright (c) 2017 Alexander Selishchev; fork changes and maintenance (c) 2026 Trần Quốc Khánh</Copyright>
-    <Version>11.01.26</Version>
+    <Version>1.0.23</Version>
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <Authors>Trần Quốc Khánh</Authors>
     <PackageId>SevenZipExtractor</PackageId>
     <Company>Independent Developer</Company>
     <PackageTags>7Zip Archive Extractor 7z ZIP RAR ISO UDF APFS AR ARJ Base64 CAB CHM CPIO CramFS DMG EXT FAT GPT HFS IHEX LZH LZMA MBR MSI NSIS NTFS QCOW2 RPM SquashFS UEFI VDI VHD VHDX VMDK XAR XZ Z ZSTD BZip2 GZip TAR WIM</PackageTags>
-    <PackageVersion>11.01.26</PackageVersion>
+    <PackageVersion>1.0.23</PackageVersion>
   </PropertyGroup>
 
   <ItemGroup>

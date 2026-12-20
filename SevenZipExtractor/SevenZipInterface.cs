@@ -186,7 +186,13 @@ namespace SevenZipExtractor
         kOK = 0,
         kUnSupportedMethod,
         kDataError,
-        kCRCError
+        kCRCError,
+        kUnavailable,
+        kUnexpectedEnd,
+        kDataAfterEnd,
+        kIsNotArc,
+        kHeadersError,
+        kWrongPassword
     }
 
     [ComImport]
@@ -298,47 +304,117 @@ namespace SevenZipExtractor
         int SetSize(long newSize);
     }
 
-    internal enum ItemPropId : uint
+    /// <summary>
+    /// Property identifiers used by 7z.dll for archive items and archive properties.
+    /// Values match the upstream 7-Zip PropID.h order.
+    /// </summary>
+    public enum ItemPropId : uint
     {
         kpidNoProperty = 0,
-
+        kpidMainSubfile = 1,
         kpidHandlerItemIndex = 2,
-        kpidPath,
-        kpidName,
-        kpidExtension,
-        kpidIsFolder,
-        kpidSize,
-        kpidPackedSize,
-        kpidAttributes,
-        kpidCreationTime,
-        kpidLastAccessTime,
-        kpidLastWriteTime,
-        kpidSolid,
-        kpidCommented,
-        kpidEncrypted,
-        kpidSplitBefore,
-        kpidSplitAfter,
-        kpidDictionarySize,
-        kpidCRC,
-        kpidType,
-        kpidIsAnti,
-        kpidMethod,
-        kpidHostOS,
-        kpidFileSystem,
-        kpidUser,
-        kpidGroup,
-        kpidBlock,
-        kpidComment,
-        kpidPosition,
-        kpidPrefix,
-
-        kpidTotalSize = 0x1100,
-        kpidFreeSpace,
-        kpidClusterSize,
-        kpidVolumeName,
-
-        kpidLocalName = 0x1200,
-        kpidProvider,
+        kpidPath = 3,
+        kpidName = 4,
+        kpidExtension = 5,
+        kpidIsFolder = 6,
+        kpidSize = 7,
+        kpidPackedSize = 8,
+        kpidAttributes = 9,
+        kpidCreationTime = 10,
+        kpidLastAccessTime = 11,
+        kpidLastWriteTime = 12,
+        kpidSolid = 13,
+        kpidCommented = 14,
+        kpidEncrypted = 15,
+        kpidSplitBefore = 16,
+        kpidSplitAfter = 17,
+        kpidDictionarySize = 18,
+        kpidCRC = 19,
+        kpidType = 20,
+        kpidIsAnti = 21,
+        kpidMethod = 22,
+        kpidHostOS = 23,
+        kpidFileSystem = 24,
+        kpidUser = 25,
+        kpidGroup = 26,
+        kpidBlock = 27,
+        kpidComment = 28,
+        kpidPosition = 29,
+        kpidPrefix = 30,
+        kpidNumSubDirs = 31,
+        kpidNumSubFiles = 32,
+        kpidUnpackVer = 33,
+        kpidVolume = 34,
+        kpidIsVolume = 35,
+        kpidOffset = 36,
+        kpidLinks = 37,
+        kpidNumBlocks = 38,
+        kpidNumVolumes = 39,
+        kpidTimeType = 40,
+        kpidBit64 = 41,
+        kpidBigEndian = 42,
+        kpidCpu = 43,
+        kpidPhySize = 44,
+        kpidHeadersSize = 45,
+        kpidChecksum = 46,
+        kpidCharacts = 47,
+        kpidVa = 48,
+        kpidId = 49,
+        kpidShortName = 50,
+        kpidCreatorApp = 51,
+        kpidSectorSize = 52,
+        kpidPosixAttrib = 53,
+        kpidSymLink = 54,
+        kpidError = 55,
+        kpidTotalSize = 56,
+        kpidFreeSpace = 57,
+        kpidClusterSize = 58,
+        kpidVolumeName = 59,
+        kpidLocalName = 60,
+        kpidProvider = 61,
+        kpidNtSecure = 62,
+        kpidIsAltStream = 63,
+        kpidIsAux = 64,
+        kpidIsDeleted = 65,
+        kpidIsTree = 66,
+        kpidSha1 = 67,
+        kpidSha256 = 68,
+        kpidErrorType = 69,
+        kpidNumErrors = 70,
+        kpidErrorFlags = 71,
+        kpidWarningFlags = 72,
+        kpidWarning = 73,
+        kpidNumStreams = 74,
+        kpidNumAltStreams = 75,
+        kpidAltStreamsSize = 76,
+        kpidVirtualSize = 77,
+        kpidUnpackSize = 78,
+        kpidTotalPhySize = 79,
+        kpidVolumeIndex = 80,
+        kpidSubType = 81,
+        kpidShortComment = 82,
+        kpidCodePage = 83,
+        kpidIsNotArcType = 84,
+        kpidPhySizeCantBeDetected = 85,
+        kpidZerosTailIsAllowed = 86,
+        kpidTailSize = 87,
+        kpidEmbeddedStubSize = 88,
+        kpidNtReparse = 89,
+        kpidHardLink = 90,
+        kpidINode = 91,
+        kpidStreamId = 92,
+        kpidReadOnly = 93,
+        kpidOutName = 94,
+        kpidCopyLink = 95,
+        kpidArcFileName = 96,
+        kpidIsHash = 97,
+        kpidChangeTime = 98,
+        kpidUserId = 99,
+        kpidGroupId = 100,
+        kpidDeviceMajor = 101,
+        kpidDeviceMinor = 102,
+        kpidDevMajor = 103,
+        kpidDevMinor = 104,
 
         kpidUserDefined = 0x10000
     }
@@ -482,18 +558,31 @@ namespace SevenZipExtractor
 
     internal class OutStreamWrapper : StreamWrapper, ISequentialOutStream, IOutStream
     {
-        public OutStreamWrapper(Stream baseStream) : base(baseStream)
+        private readonly Func<bool> isCancelled;
+
+        public OutStreamWrapper(Stream baseStream, Func<bool> isCancelled = null) : base(baseStream)
         {
+            this.isCancelled = isCancelled;
         }
 
         public int SetSize(long newSize)
         {
+            if (this.isCancelled != null && this.isCancelled())
+            {
+                return unchecked((int) 0x80004004); // E_ABORT
+            }
+
             this.BaseStream.SetLength(newSize);
             return 0;
         }
 
         public int Write(byte[] data, uint size, IntPtr processedSize)
         {
+            if (this.isCancelled != null && this.isCancelled())
+            {
+                return unchecked((int) 0x80004004); // E_ABORT
+            }
+
             this.BaseStream.Write(data, 0, (int) size);
 
             if (processedSize != IntPtr.Zero)
